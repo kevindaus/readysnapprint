@@ -1,11 +1,10 @@
 import { getVersion } from "@tauri-apps/api/app";
-import type { Update } from "@tauri-apps/plugin-updater";
 import { useCallback, useEffect, useState } from "react";
 import { PROVIDERS, testConnection, type ProviderId } from "../ai/provider";
 import { deleteApiKey, getApiKey, setApiKey } from "../platform/secrets";
-import { checkForUpdate, installUpdate } from "../platform/updater";
-import { attempt, messageOf, modelFor, useApp } from "./app-store";
+import { attempt, modelFor, useApp } from "./app-store";
 import { Page, Select, TextInput } from "./controls";
+import { useUpdates } from "./update-store";
 
 export function SettingsView() {
   return (
@@ -91,54 +90,28 @@ function UnitSettings() {
   );
 }
 
-type UpdateState =
-  | { step: "idle" | "checking" | "current" }
-  | { step: "available"; update: Update }
-  | { step: "installing"; progress: number | null }
-  | { step: "failed"; message: string };
-
 function UpdateSettings() {
   const [version, setVersion] = useState("");
-  const [state, setState] = useState<UpdateState>({ step: "idle" });
+  const { step, update, progress, error, check, install } = useUpdates();
   useEffect(() => void getVersion().then(setVersion), []);
-
-  const check = async () => {
-    setState({ step: "checking" });
-    try {
-      const update = await checkForUpdate();
-      setState(update ? { step: "available", update } : { step: "current" });
-    } catch (error) {
-      setState({ step: "failed", message: `Could not check for updates: ${messageOf(error)}` });
-    }
-  };
-  const install = async (update: Update) => {
-    setState({ step: "installing", progress: null });
-    try {
-      await installUpdate(update, (progress) => setState({ step: "installing", progress }));
-    } catch (error) {
-      setState({ step: "failed", message: `The update was not installed: ${messageOf(error)}` });
-    }
-  };
 
   return (
     <section className="grid justify-items-start gap-3">
       <h2 className="text-base font-semibold">Updates</h2>
-      <p>You have version {version}.</p>
-      {state.step === "available" ? (
+      <p>You have version {version}. The app looks for a new one when it starts and every 30 minutes while it is open.</p>
+      {update ? (
         <>
-          <p className="max-w-[65ch] whitespace-pre-wrap select-text">Version {state.update.version} is available.{state.update.body ? `\n${state.update.body}` : ""}</p>
-          <button className="btn btn-main" onClick={() => void install(state.update)}>Install and restart</button>
+          <p className="max-w-[65ch] whitespace-pre-wrap select-text">Version {update.version} is available.{update.body ? `\n${update.body}` : ""}</p>
+          <button className="btn btn-main" disabled={step === "installing"} onClick={() => void install()}>Install and restart</button>
         </>
       ) : (
-        <button className="btn" disabled={state.step === "checking" || state.step === "installing"} onClick={() => void check()}>
-          Check for updates
-        </button>
+        <button className="btn" disabled={step === "checking"} onClick={() => void check()}>Check for updates</button>
       )}
-      <p role="status" className={state.step === "failed" ? "text-alarm select-text" : "text-muted"}>
-        {state.step === "checking" && "Checking…"}
-        {state.step === "current" && "You have the latest version."}
-        {state.step === "installing" && `Downloading${state.progress === null ? "…" : ` ${Math.round(state.progress * 100)}%`}`}
-        {state.step === "failed" && state.message}
+      <p role="status" className={error ? "text-alarm select-text" : "text-muted"}>
+        {error}
+        {step === "checking" && "Checking…"}
+        {step === "current" && "You have the latest version."}
+        {step === "installing" && `Downloading${progress === null ? "…" : ` ${Math.round(progress * 100)}%`}`}
       </p>
     </section>
   );

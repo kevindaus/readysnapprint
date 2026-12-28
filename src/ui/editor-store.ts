@@ -28,6 +28,8 @@ interface EditorState {
   saveState: "saved" | "saving" | "failed";
 
   open(id: string): Promise<void>;
+  /** Writes any change that is still waiting to be saved. */
+  flush(): Promise<void>;
   close(): Promise<void>;
   rename(name: string): void;
   select(id: string | null): void;
@@ -98,9 +100,12 @@ export const useEditor = create<EditorState>()((set, get) => {
       });
     },
 
+    async flush() {
+      await (saveTimer ? save() : saving);
+    },
+
     async close() {
-      if (saveTimer) await save();
-      else await saving;
+      await get().flush();
       set({ template: null, fields: [], values: {}, background: null, selectedId: null });
     },
 

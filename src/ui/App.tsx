@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { loadCanvasFonts } from "../platform/fonts";
-import { checkForUpdate } from "../platform/updater";
 import { messageOf, useApp, type View } from "./app-store";
 import { EditorView } from "./editor/EditorView";
 import { useEditor } from "./editor-store";
@@ -9,6 +8,8 @@ import { ImportView } from "./ImportView";
 import { PrintersView } from "./PrintersView";
 import { ProfilesView } from "./ProfilesView";
 import { SettingsView } from "./SettingsView";
+import { UpdateBar } from "./UpdateBar";
+import { watchForUpdates } from "./update-store";
 
 const NAV: [View["name"], string][] = [
   ["forms", "Forms"],
@@ -18,7 +19,7 @@ const NAV: [View["name"], string][] = [
 ];
 
 export function App() {
-  const { view, notice, go, dismiss, notify, load } = useApp();
+  const { view, notice, go, dismiss, load } = useApp();
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -28,13 +29,8 @@ export function App() {
       .catch((e: unknown) => setFailure(messageOf(e)));
   }, [load]);
 
-  useEffect(() => {
-    if (import.meta.env.DEV) return;
-    // Being offline at startup is normal, so only good news is shown.
-    checkForUpdate()
-      .then((update) => update && notify(`Version ${update.version} is available. Install it from Settings.`))
-      .catch(() => undefined);
-  }, [notify]);
+  // A development build would offer to replace itself with the last release.
+  useEffect(() => (import.meta.env.DEV ? undefined : watchForUpdates()), []);
 
   useEffect(() => {
     if (!notice || notice.tone === "error") return;
@@ -75,6 +71,7 @@ export function App() {
           </button>
         ))}
       </nav>
+      <UpdateBar />
       <main className="min-h-0 flex-1">
         {view.name === "forms" && <FormsView />}
         {view.name === "import" && <ImportView />}
