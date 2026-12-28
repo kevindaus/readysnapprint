@@ -85,6 +85,7 @@ jobs:
           releaseDraft: true
           updaterJsonPreferNsis: true
           args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}
+      - run: node scripts/check-signatures.mjs
 
   publish:
     needs: build

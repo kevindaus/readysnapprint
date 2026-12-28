@@ -75,6 +75,8 @@ git push --follow-tags
 
 The workflow tests, builds for macOS, Windows and Linux, and publishes the release only when every build has succeeded.
 
+To try the installers before a release, start the "Test build" workflow from the repository's Actions tab. It signs them and attaches them to the run, and publishes nothing.
+
 The update key is not an operating system certificate. Without an Apple Developer ID and a Windows code signing certificate, people see a warning the first time they install the app. See Tauri's guides for [macOS](https://v2.tauri.app/distribute/sign/macos/) and [Windows](https://v2.tauri.app/distribute/sign/windows/).
 
 ## Fonts
