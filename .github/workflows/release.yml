@@ -29,6 +29,18 @@ jobs:
             exit 1
           fi
       - run: npm ci
+      # Takes a second here, but would otherwise only fail after a full build.
+      - name: The signing secrets work and match the app's public key
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          echo test > "$RUNNER_TEMP/probe"
+          if ! npx tauri signer sign "$RUNNER_TEMP/probe"; then
+            echo "::error::Signing failed. Check TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD in the repository's Actions secrets."
+            exit 1
+          fi
+          node scripts/check-signatures.mjs "$RUNNER_TEMP/probe.sig"
       - run: npm run typecheck
       - run: npm test
       # Installed copies only see published releases, so users never get a half-finished set.

@@ -10,7 +10,9 @@ const keyId = (encoded) => {
 };
 
 const expected = keyId(config.plugins.updater.pubkey);
-const files = globSync("src-tauri/target/**/release/bundle/**/*.sig");
+// Checks the files named on the command line, or every update file that was built.
+const named = process.argv.slice(2);
+const files = named.length ? named : globSync("src-tauri/target/**/release/bundle/**/*.sig");
 if (!files.length) {
   console.error("No signatures were made. Check the TAURI_SIGNING_PRIVATE_KEY secret.");
   process.exit(1);
