@@ -61,7 +61,7 @@ Set this up once:
 2. Put your repository and public key into `tauri.conf.json`, then commit the change.
 
    ```sh
-   npm run configure-updater -- <owner>/<repo> ~/.tauri/readysnapprint.key.pub
+   npm run configure-updater -- kevindaus/readysnapprint ~/.tauri/readysnapprint.key.pub
    ```
 
 3. In the GitHub repository, under Settings, Secrets and variables, Actions, add `TAURI_SIGNING_PRIVATE_KEY` (the contents of `readysnapprint.key`) and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`.
