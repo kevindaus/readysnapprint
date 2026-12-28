@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+/*
+ * Print shops draw guides in "non-repro blue", which cameras and plates do not see.
+ * This app keeps that rule everywhere: blue is a guide and never prints, black is
+ * ink and always does. Magenta, the registration colour, marks problems.
+ */
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --color-desk: #cfd8dc;
+  --color-panel: #f5f8f9;
+  --color-sheet: #ffffff;
+  --color-line: #c3ced4;
+  --color-ink: #000000;
+  --color-text: #1b2b34;
+  --color-muted: #52656f;
+  --color-guide: #7cc7e2;
+  --color-guide-pale: #e0f2f9;
+  --color-guide-deep: #0b6a8e;
+  --color-guide-deeper: #08506c;
+  --color-alarm: #b8125e;
+  --color-alarm-pale: #fce8f1;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-panel text-text font-sans text-[13px] leading-5 antialiased;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    overflow: hidden;
+  }
+  :focus-visible { outline: 2px solid var(--color-guide-deep); outline-offset: 1px; }
+  button:not(:disabled) { cursor: pointer; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded px-3 h-8 font-medium whitespace-nowrap
+      border border-line bg-sheet hover:border-guide-deep;
+  }
+  .btn:disabled { @apply opacity-50 hover:border-line; }
+  .btn-main { @apply border-guide-deep bg-guide-deep text-white hover:bg-guide-deeper; }
+  .btn-danger { @apply text-alarm hover:border-alarm; }
+  .btn-quiet { @apply border-transparent bg-transparent hover:bg-guide-pale hover:border-transparent; }
+  .input {
+    @apply w-full rounded border border-line bg-sheet px-2 h-8 select-text;
+  }
+  textarea.input { @apply h-auto py-1.5; }
+  .input:focus { @apply border-guide-deep; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
